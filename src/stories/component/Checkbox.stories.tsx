@@ -37,25 +37,30 @@ export const CheckboxExample: Story = {
 };
 export const CheckboxGroupExample: Story = {
   render: () => {
-    const lables = ["Option 1", "Option 2", "Option 3"];
-    const [selected, setSelected] = useState(["Option 1", "Option 2"]);
-    function onChangeSelected(value: string) {
-      const idx = selected.indexOf(value);
-      if (idx < 0) setSelected([...selected, value]);
-      else setSelected([...selected?.slice(0, idx), ...selected?.slice(idx + 1)]);
+    const channels = [
+      { value: "email", label: "이메일" },
+      { value: "sms", label: "문자 메시지" },
+    ];
+    const [selected, setSelected] = useState(["email"]);
+    function toggle(value: string) {
+      setSelected((values) => values.includes(value) ? values.filter((item) => item !== value) : [...values, value]);
     }
+
     return (
-      <Container display="flex">
-        {lables?.map((lable, idx) => (
+      <fieldset>
+        <legend>알림 수신 방법</legend>
+        {channels.map(({ value, label }) => (
           <Checkbox
-            key={idx}
-            id={`checkbox-button-group-ex-${idx}`}
-            value={lable}
-            checked={selected?.includes(lable)}
-            onChange={onChangeSelected}
+            key={value}
+            id={`checkbox-channel-${value}`}
+            name="channel"
+            value={value}
+            label={label}
+            checked={selected.includes(value)}
+            onChange={toggle}
           />
         ))}
-      </Container>
+      </fieldset>
     );
   },
 };

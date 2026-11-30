@@ -31,20 +31,27 @@ export const RadioExample: Story = {
 };
 export const RadioGroupExample: Story = {
   render: () => {
-    const lables = ["Option 1", "Option 2", "Option 3"];
-    const [selected, setSelected] = useState("Option 1");
+    const methods = [
+      { value: "pickup", label: "직접 수령" },
+      { value: "delivery", label: "배송 요청" },
+    ];
+    const [selected, setSelected] = useState("");
     return (
-      <Container display="flex">
-        {lables?.map((lable, idx) => (
+      <fieldset>
+        <legend>수령 방법</legend>
+        {methods.map(({ value, label }) => (
           <Radio
-            key={idx}
-            id={`radio-button-group-ex-${idx}`}
-            value={lable}
-            checked={selected === lable}
+            key={value}
+            id={`radio-method-${value}`}
+            name="method"
+            value={value}
+            label={label}
+            required
+            checked={selected === value}
             onChange={setSelected}
           />
         ))}
-      </Container>
+      </fieldset>
     );
   },
 };

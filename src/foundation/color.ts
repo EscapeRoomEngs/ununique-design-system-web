@@ -180,7 +180,7 @@ const text = {
     depth: 500,
     hex: gray[500],
     description:
-      "가장 약한 텍스트 색상입니다.\n상호 작용이 불가능한 비활성화 텍스트 또는 플레이스 홀더, 캡션에 사용합니다.",
+      "가장 약한 텍스트 색상입니다.\n상호 작용이 불가능한 비활성 텍스트에 사용합니다.",
   },
   invert: {
     styleNm: "Invert",
@@ -192,22 +192,22 @@ const text = {
   negative: {
     styleNm: "Negative",
     palette: "red",
-    depth: 500,
-    hex: red[500],
+    depth: 900,
+    hex: red[900],
     description: "부정의 텍스트 색상입니다.",
   },
   positive: {
     styleNm: "Positive",
     palette: "blue",
-    depth: 500,
-    hex: blue[500],
+    depth: 700,
+    hex: blue[700],
     description: "긍정의 텍스트 색상입니다.",
   },
   info: {
     styleNm: "Info",
     palette: "navy",
-    depth: 500,
-    hex: navy[500],
+    depth: 600,
+    hex: navy[600],
     description: "인포메이션 및 가이드 텍스트 색상입니다.",
   },
 };

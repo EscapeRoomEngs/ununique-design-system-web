@@ -60,4 +60,80 @@ describe("Pagination", () => {
 
     expect(onPageChange).toHaveBeenCalledWith(4);
   });
+
+  it.each([
+    { name: "다음 페이지", target: 2 },
+    { name: "이전 페이지", target: 0 },
+  ])("uses the committed page when $name is pressed with an unfinished draft", async ({ name, target }) => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
+    render(<Pagination currentPageIndex={1} totalPageCnt={5} onPageChange={onPageChange} />);
+
+    const input = screen.getByRole("textbox", { name: "현재 페이지" });
+    await user.clear(input);
+    await user.type(input, "4");
+    await user.click(screen.getByRole("button", { name }));
+
+    expect(onPageChange.mock.calls).toEqual([[target]]);
+    expect(input).toHaveValue("2");
+  });
+
+  it("commits Enter once even when focus leaves before the controlled page updates", async () => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
+    render(<Pagination currentPageIndex={1} totalPageCnt={5} onPageChange={onPageChange} />);
+
+    const input = screen.getByRole("textbox", { name: "현재 페이지" });
+    await user.clear(input);
+    await user.type(input, "4{Enter}");
+    await user.tab();
+
+    expect(onPageChange.mock.calls).toEqual([[3]]);
+  });
+
+  it.each([
+    { interaction: "Enter", target: 3 },
+    { interaction: "다음 페이지", target: 2 },
+  ])("does not commit again when $interaction immediately moves focus through the consumer", async ({ interaction, target }) => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn(() => screen.getByRole("heading", { name: "조회 결과" }).focus());
+    render(<>
+      <h2 tabIndex={-1}>조회 결과</h2>
+      <Pagination currentPageIndex={1} totalPageCnt={5} onPageChange={onPageChange} />
+    </>);
+
+    const input = screen.getByRole("textbox", { name: "현재 페이지" });
+    await user.clear(input);
+    await user.type(input, "4");
+    if (interaction === "Enter") await user.keyboard("{Enter}");
+    else await user.click(screen.getByRole("button", { name: interaction }));
+
+    expect(onPageChange.mock.calls).toEqual([[target]]);
+    expect(screen.getByRole("heading", { name: "조회 결과" })).toHaveFocus();
+  });
+
+  it("resets a draft when the page count shrinks and uses the new last page", async () => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
+    const { rerender } = render(<Pagination currentPageIndex={3} totalPageCnt={6} onPageChange={onPageChange} />);
+    const input = screen.getByRole("textbox", { name: "현재 페이지" });
+    await user.clear(input);
+    await user.type(input, "6");
+
+    rerender(<Pagination currentPageIndex={3} totalPageCnt={2} onPageChange={onPageChange} />);
+    expect(input).toHaveValue("2");
+    expect(screen.getByRole("button", { name: "다음 페이지" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "이전 페이지" }));
+    expect(onPageChange.mock.calls).toEqual([[0]]);
+  });
+
+  it.each([{ pages: 0, input: "0" }, { pages: 1, input: "1" }])("disables navigation with $pages pages", ({ pages, input }) => {
+    render(<Pagination currentPageIndex={3} totalPageCnt={pages} aria-label="검색 결과 페이지" />);
+
+    expect(screen.getByRole("navigation", { name: "검색 결과 페이지" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "이전 페이지" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "다음 페이지" })).toBeDisabled();
+    expect(screen.getByRole("textbox", { name: "현재 페이지" })).toHaveValue(input);
+    expect(screen.getByRole("textbox", { name: "현재 페이지" })).toHaveAttribute("inputmode", "numeric");
+  });
 });
