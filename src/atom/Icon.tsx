@@ -16,7 +16,7 @@ import IconUpload from "../assets/icon/upload.svg?react";
 import IconVisible from "../assets/icon/visibility.svg?react";
 import IconInvisible from "../assets/icon/visibility_off.svg?react";
 import type { SVGAttributes } from "react";
-import { token } from "../foundation/color";
+import { token } from "../foundation/color.js";
 
 /**
  * 아이콘명에 따른 아이콘 컴포넌트 및 회전 각도 지정

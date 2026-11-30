@@ -1,4 +1,4 @@
-import { Icon } from "../atom/Icon";
+import { Icon } from "../atom/Icon.js";
 import { ChangeEvent, useState } from "react";
 
 export interface PaginationProps {

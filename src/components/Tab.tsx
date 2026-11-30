@@ -1,5 +1,5 @@
 import { HTMLAttributes, useRef } from "react";
-import { Container } from "../atom/Container";
+import { Container } from "../atom/Container.js";
 
 export interface TabItem {
   text: string;

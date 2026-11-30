@@ -32,7 +32,7 @@ function ControlledDialog(args: DialogProps) {
   };
 
   return (
-    <Container style={{ minWidth: "500px", minHeight: "300px" }}>
+    <Container className="min-h-[300px] w-full max-w-[500px]">
       <Button text="다이얼로그 열기" onClick={() => setOpen(true)} />
       <Dialog {...args} open={open} onClose={close} />
     </Container>

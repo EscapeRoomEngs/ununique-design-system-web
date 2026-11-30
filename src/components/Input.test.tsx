@@ -82,7 +82,7 @@ describe("TextField", () => {
     render(<TextField aria-label="전체 폭 입력" value="" fullWidth />);
 
     const field = screen.getByLabelText("전체 폭 입력").parentElement;
-    expect(field).toHaveClass("w-full");
+    expect(field).toHaveClass("w-full", "box-border");
     expect(field).not.toHaveClass("w-[328px]");
   });
 });
@@ -244,13 +244,17 @@ describe("Dropdown", () => {
     expect(screen.getByRole("option", { name: "서울" })).toHaveClass("h-11", "px-[15px]", "py-3");
   });
 
-  it("uses the outer wrapper and trigger for full width", () => {
+  it("fits the trigger and listbox to the full-width wrapper", async () => {
+    const user = userEvent.setup();
     render(<Dropdown aria-label="전체 폭 선택" fullWidth optionList={[{ id: 1, name: "서울" }]} />);
 
     const trigger = screen.getByRole("combobox", { name: "전체 폭 선택" });
     expect(trigger.parentElement).toHaveClass("w-full");
     expect(trigger).toHaveClass("w-full");
     expect(trigger).not.toHaveClass("w-[328px]");
+    await user.click(trigger);
+    expect(screen.getByRole("listbox")).toHaveClass("w-full", "box-border");
+    expect(screen.getByRole("option", { name: "서울" })).toHaveClass("w-full", "box-border");
   });
 });
 
