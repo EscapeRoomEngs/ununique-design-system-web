@@ -47,7 +47,7 @@ jobs:
       - run: npm ci
       - run: npx changeset version
 
-      - name: Verify generated package version
+      - name: Verify generated package version and sync lockfile
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
@@ -56,6 +56,7 @@ jobs:
             echo "Changesets generated v$PACKAGE_VERSION, but the pushed tag is $RELEASE_TAG." >&2
             exit 1
           fi
+          npm version "$PACKAGE_VERSION" --allow-same-version --no-git-tag-version --ignore-scripts
 
       - run: npm run lint
       - run: npm run test:coverage
