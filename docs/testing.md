@@ -6,6 +6,7 @@
 - `npm run test:coverage`: component coverage report in `coverage/`
 - `npm run test:package`: builds and packs the package, then checks it in isolated React 18 and React 19 consumer projects
 - `npm run build-storybook`: static component documentation build
+- `npm run chromatic`: manual Chromatic upload; the CLI reads the token from the `CHROMATIC_PROJECT_TOKEN` environment variable (CI uses the repository secret of the same name). Never commit the token.
 
 ## Coverage policy
 
