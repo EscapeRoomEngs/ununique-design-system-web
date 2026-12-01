@@ -44,6 +44,32 @@ export function Example() {
 
 `react`와 `react-dom`은 peer dependency이므로 사용하는 앱에 React 18.3 이상 또는 React 19가 설치되어 있어야 합니다. 패키지 CSS는 폰트를 포함하지 않아 번들 크기를 작게 유지합니다. 앱의 기본 폰트는 소비자 프로젝트에서 설정하세요.
 
+## 운영 목록과 폼
+
+- `Combobox`의 `value`와 `onInputChange`는 검색어를 관리합니다. 앱이 조회한 `options`와 `loading`을 넘기고, `onSelect`에서 확정한 옵션을 저장합니다. `selectedId`에 확정한 ID를 전달하면 표시명이 같은 옵션도 구분할 수 있습니다. 입력에 연결된 `label`이나 `aria-label`로 검색 대상의 이름을 제공하세요.
+- `ListToolbar`의 `title`, `resultCount`, `filters`, `actions`에 목록에 필요한 요소를 배치합니다. `Table`은 캡션을 가진 네이티브 표이며 가로로 긴 내용은 표 영역 안에서 스크롤합니다. `TableHeaderCell`에는 `sort={{ direction, onSort }}`로 현재 정렬 방향과 콜백을 전달합니다. 데이터 조회와 정렬은 앱에서 제어합니다.
+- `Pagination`은 `currentPageIndex`와 `onPageChange`에 0부터 시작하는 인덱스를 사용합니다. 숫자 입력은 Enter나 포커스 이동으로 확정하고, 이전·다음 버튼은 현재 확정된 페이지에서 한 칸 이동합니다. 한 화면에 여러 목록이 있으면 `aria-label`로 각각 이름을 지정하세요.
+- `Switch`는 `label`, `checked`, `onChange`로 켜기·끄기 상태를 제어합니다. `Radio`와 `Checkbox`는 `name`, `value`, `required`를 폼에 전달합니다. 제출 값과 표시 이름이 다르면 `label`을 별도로 지정할 수 있습니다.
+- `Status`는 `tone="info"`와 `tone="success"` 상태를 낭독 중인 내용을 끊지 않고 알립니다. `tone="error"`는 즉시 알립니다. 재시도처럼 사용자가 할 수 있는 동작은 `action`에 전달합니다.
+
+## 소비자용 CSS 토큰
+
+`cssTokens`는 패키지 `styles.css`가 제공하는 CSS 변수 참조입니다. 스타일 객체에 대입하면 DOM의 Red·Orange 테마 경계에서 값이 결정됩니다. CSS에서 직접 쓸 때는 같은 변수를 `var()`로 참조하세요.
+
+```tsx
+import { cssTokens } from "@escaperoomengs/ununique-design-system-web";
+
+const panelStyle = {
+  color: cssTokens.text.primary,
+  borderColor: cssTokens.border.strong,
+  padding: cssTokens.spacing[16],
+  fontFamily: cssTokens.typography.fontFamily,
+  fontSize: cssTokens.typography.bodySmallSize,
+};
+```
+
+입력의 자리 표시자에는 `cssTokens.text.placeholder` 또는 `--color-uui-text-placeholder`를 사용합니다. 토큰 객체는 CSS 변수 참조를 제공하므로 JS에서 실제 색상 값이 필요하면 해당 요소의 계산된 스타일을 읽습니다.
+
 ## 브랜드 테마
 
 색상 scale(`orange.50` 등)은 디자인 시스템 내부 참조값이며 package root API로 제공하지 않습니다. 소비자와 컴포넌트는 `bg-uui-surface-brand`, `text-uui-text-brand`, `border-uui-border-negative`처럼 `uui` 네임스페이스가 붙은 semantic utility만 사용합니다.

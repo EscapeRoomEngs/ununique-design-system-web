@@ -29,7 +29,10 @@ describe("TextField", () => {
   it("uses the negative border token for errors", () => {
     render(<TextField aria-label="오류 입력" value="" isError={() => true} />);
 
-    expect(screen.getByLabelText("오류 입력").parentElement).toHaveClass("border-uui-border-negative");
+    expect(screen.getByLabelText("오류 입력").parentElement).toHaveClass(
+      "border-uui-border-negative",
+      "focus-within:outline-uui-focus-negative",
+    );
   });
 
   it("uses one dark border when the field receives focus", () => {
@@ -203,6 +206,47 @@ describe("Dropdown", () => {
     expect(screen.getByRole("button", { name: "다음 제어" })).toHaveFocus();
   });
 
+  it("dismisses options on an outside pointer click without committing the active option", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<>
+      <Dropdown aria-label="도시" optionList={[{ id: 1, name: "서울" }]} onChange={onChange} />
+      <button type="button">다음 제어</button>
+    </>);
+    const trigger = screen.getByRole("combobox", { name: "도시" });
+    await user.click(trigger);
+    const outside = screen.getByRole("button", { name: "다음 제어" });
+    await user.click(outside);
+
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).not.toHaveAttribute("aria-activedescendant");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(outside).toHaveFocus();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps the active option by ID on reorder and points to an existing option if it is removed", async () => {
+    const user = userEvent.setup();
+    const options = [{ id: 1, name: "서울" }, { id: 2, name: "부산" }];
+    const { rerender } = render(<Dropdown aria-label="도시" optionList={options} />);
+    const trigger = screen.getByRole("combobox", { name: "도시" });
+    await user.click(trigger);
+    await user.keyboard("{ArrowDown}");
+    const activeId = screen.getByRole("option", { name: "부산" }).id;
+
+    rerender(<Dropdown aria-label="도시" optionList={[options[1], options[0]]} />);
+    expect(screen.getByRole("option", { name: "부산" })).toHaveAttribute("id", activeId);
+    expect(trigger).toHaveAttribute("aria-activedescendant", activeId);
+    rerender(<Dropdown aria-label="도시" optionList={[options[0]]} />);
+    expect(trigger).toHaveAttribute("aria-activedescendant", screen.getByRole("option", { name: "서울" }).id);
+    rerender(<Dropdown aria-label="도시" optionList={[]} />);
+    expect(trigger).toBeDisabled();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).not.toHaveAttribute("aria-activedescendant");
+    rerender(<Dropdown aria-label="도시" optionList={options} />);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("uses neutral option hover and semantic focus-visible states", async () => {
     const user = userEvent.setup();
     render(<Dropdown optionList={[{ id: 1, name: "서울" }, { id: 2, name: "부산" }]} />);
@@ -244,6 +288,29 @@ describe("Dropdown", () => {
     expect(screen.getByRole("option", { name: "서울" })).toHaveClass("h-11", "px-[15px]", "py-3");
   });
 
+  it("names the popup and limits the trigger and options to the available width", async () => {
+    const user = userEvent.setup();
+    render(<>
+      <span id="support-status">지원 상태</span>
+      <Dropdown aria-labelledby="support-status" optionList={[{ id: 1, name: "접수" }]} />
+    </>);
+
+    const trigger = screen.getByRole("combobox", { name: "지원 상태" });
+    expect(trigger.parentElement).toHaveClass("max-w-full");
+    expect(trigger).toHaveClass("max-w-full", "box-border");
+    await user.click(trigger);
+    expect(screen.getByRole("listbox", { name: "지원 상태" })).toHaveClass("box-border");
+    expect(screen.getByRole("option", { name: "접수" })).toHaveClass("box-border");
+  });
+
+  it("sets the accessible popup name directly when the trigger has an aria-label", async () => {
+    const user = userEvent.setup();
+    render(<Dropdown aria-label="지원 상태" optionList={[{ id: 1, name: "접수" }]} />);
+
+    await user.click(screen.getByRole("combobox", { name: "지원 상태" }));
+    expect(screen.getByRole("listbox")).toHaveAttribute("aria-label", "지원 상태");
+  });
+
   it("fits the trigger and listbox to the full-width wrapper", async () => {
     const user = userEvent.setup();
     render(<Dropdown aria-label="전체 폭 선택" fullWidth optionList={[{ id: 1, name: "서울" }]} />);
@@ -268,6 +335,52 @@ describe("Radio and Checkbox", () => {
 
     expect(onRadioChange).toHaveBeenCalledWith("동의");
     expect(screen.getByRole("checkbox", { name: "선택" })).toBeDisabled();
+  });
+
+  it("validates and submits a single native radio selection using its value", async () => {
+    const user = userEvent.setup();
+
+    function Form() {
+      const [selected, setSelected] = useState("");
+      return <form aria-label="배송">
+        <Radio id="pickup" name="method" value="pickup" label="직접 수령" required checked={selected === "pickup"} onChange={setSelected} />
+        <Radio id="delivery" name="method" value="delivery" label="배송 요청" checked={selected === "delivery"} onChange={setSelected} />
+      </form>;
+    }
+
+    const { container } = render(<Form />);
+    const form = screen.getByRole<HTMLFormElement>("form", { name: "배송" });
+    expect(form.checkValidity()).toBe(false);
+    expect(container.querySelector("label label")).toBeNull();
+    await user.click(screen.getByRole("radio", { name: "직접 수령" }));
+    expect(form.checkValidity()).toBe(true);
+    expect(new FormData(form).getAll("method")).toEqual(["pickup"]);
+    await user.click(screen.getByRole("radio", { name: "배송 요청" }));
+    expect(new FormData(form).getAll("method")).toEqual(["delivery"]);
+  });
+
+  it("submits multiple native checkbox values and enforces each required field", async () => {
+    const user = userEvent.setup();
+
+    function Form() {
+      const [selected, setSelected] = useState<string[]>([]);
+      const toggle = (value: string) => setSelected((values) => values.includes(value) ? values.filter((item) => item !== value) : [...values, value]);
+
+      return <form aria-label="알림">
+        <Checkbox id="email" name="channel" value="email" label="이메일" required checked={selected.includes("email")} onChange={toggle} />
+        <Checkbox id="sms" name="channel" value="sms" label="문자 메시지" checked={selected.includes("sms")} onChange={toggle} />
+      </form>;
+    }
+
+    const { container } = render(<Form />);
+    const form = screen.getByRole<HTMLFormElement>("form", { name: "알림" });
+    expect(form.checkValidity()).toBe(false);
+    expect(container.querySelector("label label")).toBeNull();
+    await user.click(screen.getByRole("checkbox", { name: "문자 메시지" }));
+    expect(form.checkValidity()).toBe(false);
+    await user.click(screen.getByRole("checkbox", { name: "이메일" }));
+    expect(form.checkValidity()).toBe(true);
+    expect(new FormData(form).getAll("channel")).toEqual(["email", "sms"]);
   });
 
   it("keeps disabled choices opaque like the legacy controls", () => {

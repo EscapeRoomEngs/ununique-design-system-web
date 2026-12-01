@@ -3,6 +3,8 @@
 @import "tailwindcss/utilities.css" layer(utilities) source("../");
 @import "./tokens.css";
 
+@source inline("border-uui-border-strong");
+
 @layer utilities {
   .text-uui-icon-brand { color: var(--uui-semantic-text-brand); }
 }

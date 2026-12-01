@@ -1,6 +1,7 @@
-import { ButtonHTMLAttributes, InputHTMLAttributes, KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { ButtonHTMLAttributes, InputHTMLAttributes, KeyboardEvent, useCallback, useId, useRef, useState } from "react";
 import { Icon } from "../atom/Icon.js";
-import { Body, Lable } from "../atom/Text.js";
+import { Body } from "../atom/Text.js";
+import { optionElementId, useDismissListbox, useScrollToListboxOption } from "./listbox.js";
 
 const widths = { Small: "w-[328px]", Medium: "w-[440px]", Large: "w-[672px]" };
 type InputSize = keyof typeof widths;
@@ -18,8 +19,8 @@ export function TextField({ size = "Small", fullWidth = false, type = "text", pl
   const textType = type === "password" && isPasswordVisible ? "text" : type;
   const error = isError?.() ?? false;
 
-  return <div className={`${fullWidth ? "w-full box-border" : widths[size]} flex h-11 items-center gap-4 rounded border bg-uui-surface-primary px-[15px] py-3 ${error ? "border-uui-border-negative" : "border-uui-border-default focus-within:border-uui-border-tertiary"} ${disabled ? "bg-uui-surface-tertiary" : ""}`}>
-    <input {...props} aria-invalid={error ? true : ariaInvalid} type={textType} value={value} disabled={disabled} placeholder={placeholder} className="min-w-0 flex-1 border-0 bg-transparent text-sm leading-[1.3] text-uui-text-primary outline-none placeholder:text-uui-text-tertiary disabled:text-uui-text-secondary" onChange={(event) => onChange?.(event.target.value.slice(0, maxLength))} />
+  return <div className={`${fullWidth ? "w-full box-border" : widths[size]} flex h-11 items-center gap-4 rounded border bg-uui-surface-primary px-[15px] py-3 ${error ? "border-uui-border-negative focus-within:outline-2 focus-within:outline-solid focus-within:outline-offset-2 focus-within:outline-uui-focus-negative" : "border-uui-border-default focus-within:border-uui-border-tertiary"} ${disabled ? "bg-uui-surface-tertiary" : ""}`}>
+    <input {...props} aria-invalid={error ? true : ariaInvalid} type={textType} value={value} disabled={disabled} placeholder={placeholder} className="min-w-0 flex-1 border-0 bg-transparent text-sm leading-[1.3] text-uui-text-primary outline-none placeholder:text-uui-text-placeholder disabled:text-uui-text-secondary" onChange={(event) => onChange?.(event.target.value.slice(0, maxLength))} />
     {!disabled && value && <div className="flex items-center gap-1">
       {type === "password" && <button aria-label="비밀번호 표시 전환" type="button" className="grid size-5 cursor-pointer place-items-center rounded bg-transparent focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-uui-focus-brand" onMouseDown={(event) => event.preventDefault()} onClick={() => setPasswordVisible((visible) => !visible)}><Icon iconNm={isPasswordVisible ? "visible" : "invisible"} iconSize={16} iconColor="tertiary" /></button>}
       <button aria-label="입력 지우기" type="button" className="grid size-5 cursor-pointer place-items-center rounded bg-transparent focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-uui-focus-brand" onMouseDown={(event) => event.preventDefault()} onClick={() => onChange?.("")}><Icon iconNm="close" iconSize={16} iconColor="tertiary" /></button>
@@ -39,12 +40,13 @@ export interface DropdownProps extends Omit<ButtonHTMLAttributes<HTMLButtonEleme
   fullWidth?: boolean;
 }
 
-export function Dropdown({ size = "Small", fullWidth = false, selected = {}, placeholder = "선택", keyValue = { id: "id", name: "name" }, optionList = [], disabled = false, onChange, onClick, onKeyDown, className, id, ...props }: DropdownProps) {
+export function Dropdown({ size = "Small", fullWidth = false, selected = {}, placeholder = "선택", keyValue = { id: "id", name: "name" }, optionList = [], disabled = false, onChange, onBlur, onClick, onKeyDown, className, id, ...props }: DropdownProps) {
   const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [activeId, setActiveId] = useState<string>();
   const generatedId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const closeListbox = useCallback(() => setOpen(false), []);
   const triggerId = id ?? `${generatedId}-trigger`;
   const listboxId = `${generatedId}-listbox`;
   const label = selected[keyValue.name];
@@ -53,14 +55,21 @@ export function Dropdown({ size = "Small", fullWidth = false, selected = {}, pla
   const selectedIndex = optionList.findIndex((option) => option[keyValue.id] === selected[keyValue.id]);
   const initialIndex = selectedIndex >= 0 ? selectedIndex : 0;
   const width = fullWidth ? "w-full" : widths[size];
+  const isOpen = open && !isUnavailable;
+  if (open && isUnavailable) setOpen(false);
 
-  useEffect(() => {
-    if (!open || activeIndex < 0) return;
-    optionRefs.current[activeIndex]?.scrollIntoView?.({ block: "nearest" });
-  }, [activeIndex, open]);
+  const optionIds = optionList.map((option, index) => option[keyValue.id] === undefined
+    ? `${listboxId}-index-${index}`
+    : optionElementId(listboxId, option[keyValue.id]));
+  const matchingIndex = optionIds.indexOf(activeId ?? "");
+  const activeIndex = matchingIndex < 0 ? initialIndex : matchingIndex;
+  const activeOptionId = isOpen ? optionIds[activeIndex] : undefined;
+  useDismissListbox(rootRef, isOpen, closeListbox);
+  useScrollToListboxOption(rootRef, activeOptionId);
 
+  const activateOption = (index: number) => setActiveId(optionIds[index]);
   const openListbox = (index = initialIndex) => {
-    setActiveIndex(index);
+    activateOption(index);
     setOpen(true);
   };
 
@@ -68,68 +77,98 @@ export function Dropdown({ size = "Small", fullWidth = false, selected = {}, pla
     const option = optionList[index];
     if (!option) return;
     onChange?.(option);
-    setOpen(false);
+    closeListbox();
     if (restoreFocus) triggerRef.current?.focus();
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(event);
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || isUnavailable) return;
 
     switch (event.key) {
       case "ArrowDown":
         event.preventDefault();
-        if (!open) openListbox();
-        else setActiveIndex((current) => (current + 1) % optionList.length);
+        if (!isOpen) openListbox();
+        else activateOption((activeIndex + 1) % optionList.length);
         break;
       case "ArrowUp":
         event.preventDefault();
-        if (!open) openListbox(optionList.length - 1);
-        else setActiveIndex((current) => (current - 1 + optionList.length) % optionList.length);
+        if (!isOpen) openListbox(optionList.length - 1);
+        else activateOption((activeIndex - 1 + optionList.length) % optionList.length);
         break;
       case "Home":
         event.preventDefault();
-        if (!open) openListbox(0);
-        else setActiveIndex(0);
+        if (!isOpen) openListbox(0);
+        else activateOption(0);
         break;
       case "End":
         event.preventDefault();
-        if (!open) openListbox(optionList.length - 1);
-        else setActiveIndex(optionList.length - 1);
+        if (!isOpen) openListbox(optionList.length - 1);
+        else activateOption(optionList.length - 1);
         break;
       case "Enter":
       case " ":
         event.preventDefault();
-        if (open) selectOption(activeIndex);
+        if (isOpen) selectOption(activeIndex);
         else openListbox();
         break;
       case "Escape":
-        if (open) {
+        if (isOpen) {
           event.preventDefault();
-          setOpen(false);
+          closeListbox();
         }
         break;
       case "Tab":
-        if (open) selectOption(activeIndex, false);
+        if (isOpen) selectOption(activeIndex, false);
         break;
     }
   };
 
-  return <div className={`${width} relative`}>
-    <button {...props} ref={triggerRef} id={triggerId} role="combobox" type="button" disabled={isUnavailable} aria-label={accessibleLabel} aria-expanded={open} aria-haspopup="listbox" aria-controls={listboxId} aria-activedescendant={open && activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined} className={`${width} flex h-11 items-center justify-between rounded border ${open ? "border-uui-border-tertiary" : "border-uui-border-default"} bg-uui-surface-primary px-[15px] py-3 focus-visible:border-uui-border-tertiary ${isUnavailable ? "bg-uui-surface-tertiary text-uui-text-secondary" : "cursor-pointer"} ${className ?? ""}`} onClick={(event) => {
+  return <div ref={rootRef} className={`${width} relative max-w-full`}>
+    <button {...props} ref={triggerRef} id={triggerId} role="combobox" type="button" disabled={isUnavailable} aria-label={accessibleLabel} aria-expanded={isOpen} aria-haspopup="listbox" aria-controls={isOpen ? listboxId : undefined} aria-activedescendant={activeOptionId} className={`${width} box-border flex h-11 max-w-full items-center justify-between rounded border ${isOpen ? "border-uui-border-tertiary" : "border-uui-border-default"} bg-uui-surface-primary px-[15px] py-3 focus-visible:border-uui-border-tertiary ${isUnavailable ? "bg-uui-surface-tertiary text-uui-text-secondary" : "cursor-pointer"} ${className ?? ""}`} onBlur={(event) => {
+      onBlur?.(event);
+      if (!rootRef.current?.contains(event.relatedTarget)) closeListbox();
+    }} onClick={(event) => {
       onClick?.(event);
       if (!event.defaultPrevented) {
-        if (open) setOpen(false);
+        if (isOpen) closeListbox();
         else openListbox();
       }
     }} onKeyDown={handleKeyDown}>
-      <Body fontColor={label === undefined ? "tertiary" : undefined}>{label ?? placeholder}</Body>
-      <span aria-hidden="true" className="grid size-5 place-items-center rounded bg-transparent"><Icon iconNm={open ? "chevronLess" : "chevronMore"} iconSize={16} iconColor="secondary" /></span>
+      <Body className={label === undefined && !isUnavailable ? "text-uui-text-placeholder" : undefined}>{label ?? placeholder}</Body>
+      <span aria-hidden="true" className="grid size-5 place-items-center rounded bg-transparent"><Icon iconNm={isOpen ? "chevronLess" : "chevronMore"} iconSize={16} iconColor="secondary" /></span>
     </button>
-    {open && <div id={listboxId} role="listbox" className="absolute top-12 left-0 z-10 box-border max-h-52 w-full overflow-auto rounded border border-uui-border-tertiary bg-uui-surface-primary">{optionList.map((option, index) => <div ref={(element) => { optionRefs.current[index] = element; }} id={`${listboxId}-option-${index}`} role="option" aria-selected={selectedIndex === index} className={`block box-border h-11 w-full cursor-pointer px-[15px] py-3 text-left hover:bg-uui-surface-secondary active:bg-uui-surface-tertiary focus-visible:outline-2 focus-visible:outline-uui-focus-brand ${activeIndex === index ? "bg-uui-surface-secondary" : "bg-transparent"}`} key={String(option[keyValue.id])} onMouseEnter={() => setActiveIndex(index)} onMouseDown={(event) => event.preventDefault()} onClick={() => selectOption(index)}><Body>{option[keyValue.name] ?? "-"}</Body></div>)}</div>}
+    {isOpen && <div id={listboxId} role="listbox" aria-label={accessibleLabel} aria-labelledby={props["aria-labelledby"]} className="absolute top-12 left-0 z-10 box-border max-h-52 w-full overflow-auto rounded border border-uui-border-tertiary bg-uui-surface-primary">{optionList.map((option, index) => <div id={optionIds[index]} role="option" aria-selected={selectedIndex === index} className={`block box-border h-11 w-full cursor-pointer px-[15px] py-3 text-left hover:bg-uui-surface-secondary active:bg-uui-surface-tertiary focus-visible:outline-2 focus-visible:outline-uui-focus-brand ${activeIndex === index ? "bg-uui-surface-secondary" : "bg-transparent"}`} key={optionIds[index]} onMouseEnter={() => activateOption(index)} onMouseDown={(event) => event.preventDefault()} onClick={() => selectOption(index)}><Body>{option[keyValue.name] ?? "-"}</Body></div>)}</div>}
   </div>;
 }
 
-export interface ChoiceProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> { id: string; value: string; checked: boolean; onChange?: (value: string) => void; color?: string; required?: boolean; }
-export function Radio({ value, checked, disabled, color = "negative", required, onChange, ...props }: ChoiceProps) { return <label className={`flex cursor-pointer items-center gap-2 py-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-uui-focus-brand ${disabled ? "cursor-not-allowed" : ""}`}><input className="sr-only" type="radio" checked={checked} disabled={disabled} onChange={() => onChange?.(value)} {...props}/><Icon iconNm={checked ? "radio" : "unchecked"} iconColor={color} iconColorHex={color}/><Lable weight={400} required={required}>{value}</Lable></label>; }
-export function Checkbox({ value, checked, disabled, color = "negative", required, onChange, isSquared = false, ...props }: ChoiceProps & { isSquared?: boolean }) { return <label className={`flex cursor-pointer items-center gap-2 py-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-uui-focus-brand ${disabled ? "cursor-not-allowed" : ""}`}><input className="sr-only" type="checkbox" checked={checked} disabled={disabled} onChange={() => onChange?.(value)} {...props}/><Icon iconNm={isSquared ? (checked ? "checkedSquare" : "uncheckedSquare") : (checked ? "checked" : "unchecked")} iconColor={color} iconColorHex={color}/><Lable weight={400} required={required}>{value}</Lable></label>; }
+export interface ChoiceProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> {
+  id: string;
+  value: string;
+  label?: string;
+  checked: boolean;
+  onChange?: (value: string) => void;
+  color?: string;
+}
+
+function Choice({ type, icon, value, label = value, checked, disabled, color = "negative", required, onChange, ...props }: ChoiceProps & { type: "radio" | "checkbox"; icon: string }) {
+  return (
+    <label className={`flex items-center gap-2 py-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-uui-focus-brand ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}>
+      <input {...props} className={props.className ?? "sr-only"} type={type} value={value} checked={checked} disabled={disabled} required={required} onChange={() => onChange?.(value)} />
+      <Icon iconNm={icon} iconColor={color} iconColorHex={color} aria-hidden="true" />
+      <span className="font-[family-name:var(--uui-font-sans)] text-[15px] leading-[1.3] font-normal">
+        {label}{required && <span aria-hidden="true" className="ml-0.5 text-uui-text-negative">*</span>}
+      </span>
+    </label>
+  );
+}
+
+export function Radio(props: ChoiceProps) {
+  return <Choice {...props} type="radio" icon={props.checked ? "radio" : "unchecked"} />;
+}
+
+export function Checkbox({ isSquared = false, ...props }: ChoiceProps & { isSquared?: boolean }) {
+  const checkedIcon = isSquared ? "checkedSquare" : "checked";
+  const uncheckedIcon = isSquared ? "uncheckedSquare" : "unchecked";
+  return <Choice {...props} type="checkbox" icon={props.checked ? checkedIcon : uncheckedIcon} />;
+}
