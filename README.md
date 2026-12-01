@@ -76,6 +76,8 @@ const panelStyle = {
 
 `data-uui-theme`는 해당 요소와 그 자식에게 브랜드 semantic token을 적용합니다. 기본값과 `red`는 기존 Red 브랜드이며, `orange`는 Waiting RN 기준 Orange 브랜드입니다. 오류 의미의 `negative` 토큰은 두 테마 모두 Red로 유지됩니다.
 
+`Button`의 `brand` 변형은 흰 글자와의 대비를 위해 기본·hover·active 상태에 `surface-brand-action` 계열을 사용합니다. `surface-brand`는 일반 브랜드 표면에 사용합니다.
+
 React 앱에서는 `ThemeProvider`로 테마 경계를 선언합니다. `theme`을 생략하면 Red 테마가 적용되며, 중첩된 Provider로 화면 일부만 Orange 테마로 전환할 수 있습니다.
 
 ```tsx
@@ -96,6 +98,8 @@ React Provider를 사용할 수 없는 정적 HTML, 마이크로 프런트엔드
 ```
 
 Storybook에서는 상단 toolbar의 `브랜드 테마`에서 `Red` 또는 `Orange`를 선택해 모든 Story를 같은 테마 경계에서 확인할 수 있습니다.
+
+`Dialog`는 화면에 맞춰 최대 400px까지 표시됩니다. `messages`로 짧은 안내를 전달하고, 목록이나 요약처럼 구조가 있는 본문은 `children`으로 전달할 수 있습니다.
 
 패키지 CSS는 소비자 앱의 전역 CSS와 함께 로드되므로, `uui` prefix를 제거하지 마세요. CSS custom property, theme attribute, semantic utility 모두 이 prefix를 통해 충돌을 방지합니다.
 

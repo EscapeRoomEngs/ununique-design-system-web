@@ -1,6 +1,6 @@
 import { ButtonHTMLAttributes, InputHTMLAttributes, KeyboardEvent, useCallback, useId, useRef, useState } from "react";
-import { Icon } from "../atom/Icon";
-import { Body } from "../atom/Text";
+import { Icon } from "../atom/Icon.js";
+import { Body } from "../atom/Text.js";
 import { optionElementId, useDismissListbox, useScrollToListboxOption } from "./listbox.js";
 
 const widths = { Small: "w-[328px]", Medium: "w-[440px]", Large: "w-[672px]" };
@@ -19,7 +19,7 @@ export function TextField({ size = "Small", fullWidth = false, type = "text", pl
   const textType = type === "password" && isPasswordVisible ? "text" : type;
   const error = isError?.() ?? false;
 
-  return <div className={`${fullWidth ? "w-full" : widths[size]} flex h-11 items-center gap-4 rounded border bg-uui-surface-primary px-[15px] py-3 ${error ? "border-uui-border-negative focus-within:outline-2 focus-within:outline-solid focus-within:outline-offset-2 focus-within:outline-uui-focus-negative" : "border-uui-border-default focus-within:border-uui-border-tertiary"} ${disabled ? "bg-uui-surface-tertiary" : ""}`}>
+  return <div className={`${fullWidth ? "w-full box-border" : widths[size]} flex h-11 items-center gap-4 rounded border bg-uui-surface-primary px-[15px] py-3 ${error ? "border-uui-border-negative focus-within:outline-2 focus-within:outline-solid focus-within:outline-offset-2 focus-within:outline-uui-focus-negative" : "border-uui-border-default focus-within:border-uui-border-tertiary"} ${disabled ? "bg-uui-surface-tertiary" : ""}`}>
     <input {...props} aria-invalid={error ? true : ariaInvalid} type={textType} value={value} disabled={disabled} placeholder={placeholder} className="min-w-0 flex-1 border-0 bg-transparent text-sm leading-[1.3] text-uui-text-primary outline-none placeholder:text-uui-text-placeholder disabled:text-uui-text-secondary" onChange={(event) => onChange?.(event.target.value.slice(0, maxLength))} />
     {!disabled && value && <div className="flex items-center gap-1">
       {type === "password" && <button aria-label="비밀번호 표시 전환" type="button" className="grid size-5 cursor-pointer place-items-center rounded bg-transparent focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-uui-focus-brand" onMouseDown={(event) => event.preventDefault()} onClick={() => setPasswordVisible((visible) => !visible)}><Icon iconNm={isPasswordVisible ? "visible" : "invisible"} iconSize={16} iconColor="tertiary" /></button>}

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useId, useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
 import { Combobox, type ComboboxOption } from "../../components/Combobox.js";
 
 const locations = [
@@ -49,4 +50,9 @@ export const StoreSearch: Story = {
 
 export const LoadingResults: Story = {
   render: () => <SearchExample loading />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("combobox", { name: "점포 검색" }));
+    await expect(canvas.getByText("검색 중", { selector: '[aria-hidden="true"]' })).toBeVisible();
+  },
 };

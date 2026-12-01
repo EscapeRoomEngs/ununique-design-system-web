@@ -5,7 +5,7 @@ import { Button } from "./Button";
 describe("Button", () => {
   it("uses static utility classes for its brand variant", () => {
     render(<Button property="brand" text="확인" />);
-    expect(screen.getByRole("button", { name: "확인" })).toHaveClass("bg-uui-surface-brand");
+    expect(screen.getByRole("button", { name: "확인" })).toHaveClass("bg-uui-surface-brand-action");
   });
 
   const stateContracts = [
@@ -15,7 +15,7 @@ describe("Button", () => {
     },
     {
       property: "brand" as const,
-      classes: ["bg-uui-surface-brand", "text-uui-text-invert", "hover:bg-uui-surface-brand-hover", "active:bg-uui-surface-brand-active"],
+      classes: ["bg-uui-surface-brand-action", "text-uui-text-invert", "hover:bg-uui-surface-brand-action-hover", "active:bg-uui-surface-brand-action-active"],
     },
     {
       property: "negative" as const,

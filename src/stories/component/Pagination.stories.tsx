@@ -39,6 +39,7 @@ export const LastPage: Story = {
 export const NarrowLayout: Story = {
   args: { currentPageIndex: 1, totalPageCnt: 12, "aria-label": "검색 결과 페이지" },
   globals: { viewport: { value: "mobile1", isRotated: false } },
+  parameters: { chromatic: { modes: { mobile: { viewport: 320 } } } },
   render: (args) => <ControlledPagination {...args} />,
 };
 

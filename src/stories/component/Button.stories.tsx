@@ -78,8 +78,8 @@ export const BrandInteractionStates: Story = {
       <p className="text-sm text-uui-text-secondary">상단 toolbar에서 브랜드를 선택한 뒤 상태별 배경색을 비교하세요.</p>
       <div className="flex flex-wrap items-end gap-3">
         <div className="grid gap-2"><span className="text-xs text-uui-text-secondary">Default</span><Button text="계속" property="brand" /></div>
-        <div className="grid gap-2"><span className="text-xs text-uui-text-secondary">Hover</span><Button className="bg-uui-surface-brand-hover" text="계속" property="brand" /></div>
-        <div className="grid gap-2"><span className="text-xs text-uui-text-secondary">Active</span><Button className="bg-uui-surface-brand-active" text="계속" property="brand" /></div>
+        <div className="grid gap-2"><span className="text-xs text-uui-text-secondary">Hover</span><Button className="bg-uui-surface-brand-action-hover" text="계속" property="brand" /></div>
+        <div className="grid gap-2"><span className="text-xs text-uui-text-secondary">Active</span><Button className="bg-uui-surface-brand-action-active" text="계속" property="brand" /></div>
       </div>
     </div>
   ),

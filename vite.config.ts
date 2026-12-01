@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => ({
   },
   build: mode === "library" ? {
     lib: {
-      entry: path.resolve(import.meta.dirname, "src/index.ts"),
+      entry: path.resolve(import.meta.dirname, "src/library.ts"),
       formats: ["es", "cjs"],
       fileName: (format) => format === "es" ? "index.js" : "index.cjs",
       cssFileName: "styles",

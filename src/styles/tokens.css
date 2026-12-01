@@ -42,8 +42,23 @@
   --color-uui-surface-brand: var(--uui-semantic-surface-brand);
   --color-uui-surface-brand-hover: var(--uui-semantic-surface-brand-hover);
   --color-uui-surface-brand-active: var(--uui-semantic-surface-brand-active);
+  --color-uui-surface-brand-action: var(--uui-semantic-surface-brand-action);
+  --color-uui-surface-brand-action-hover: var(--uui-semantic-surface-brand-action-hover);
+  --color-uui-surface-brand-action-active: var(--uui-semantic-surface-brand-action-active);
   --color-uui-text-brand: var(--uui-semantic-text-brand);
   --color-uui-focus-brand: var(--uui-semantic-focus-brand);
+}
+
+:root,
+[data-uui-theme="red"] {
+  --uui-semantic-surface-brand: #ff4053;
+  --uui-semantic-surface-brand-hover: #ff1836;
+  --uui-semantic-surface-brand-active: #d9092b;
+  --uui-semantic-text-brand: #b30024;
+  --uui-semantic-focus-brand: #ff4053;
+  --uui-semantic-surface-brand-action: #d9092b;
+  --uui-semantic-surface-brand-action-hover: #b30024;
+  --uui-semantic-surface-brand-action-active: #8c0021;
 }
 
 :root {
@@ -64,19 +79,6 @@
   --uui-radius-sm: 4px;
   --uui-radius-md: 8px;
   --uui-radius-lg: 16px;
-  --uui-semantic-surface-brand: #ff4053;
-  --uui-semantic-surface-brand-hover: #ff1836;
-  --uui-semantic-surface-brand-active: #d9092b;
-  --uui-semantic-text-brand: #b30024;
-  --uui-semantic-focus-brand: #ff4053;
-}
-
-[data-uui-theme="red"] {
-  --uui-semantic-surface-brand: #ff4053;
-  --uui-semantic-surface-brand-hover: #ff1836;
-  --uui-semantic-surface-brand-active: #d9092b;
-  --uui-semantic-text-brand: #b30024;
-  --uui-semantic-focus-brand: #ff4053;
 }
 
 [data-uui-theme="orange"] {
@@ -85,4 +87,7 @@
   --uui-semantic-surface-brand-active: #e63600;
   --uui-semantic-text-brand: #982600;
   --uui-semantic-focus-brand: #ff3d00;
+  --uui-semantic-surface-brand-action: #bf2e00;
+  --uui-semantic-surface-brand-action-hover: #982600;
+  --uui-semantic-surface-brand-action-active: #701d00;
 }

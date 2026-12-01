@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
 import { Button } from "../../components/Button.js";
 import { Status } from "../../components/Status.js";
 
@@ -39,4 +40,12 @@ function FailedRequest() {
   );
 }
 
-export const ErrorWithRetry: Story = { render: () => <FailedRequest /> };
+export const ErrorWithRetry: Story = {
+  render: () => <FailedRequest />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "목록 조회" }));
+    await expect(canvas.getByRole("alert")).toHaveTextContent("목록을 불러오지 못했습니다.");
+    await expect(canvas.getByRole("button", { name: "다시 시도" })).toBeVisible();
+  },
+};

@@ -1,8 +1,8 @@
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import { ButtonHTMLAttributes } from "react";
-import { Icon } from "../atom/Icon";
-import { Body } from "../atom/Text";
-import { cn } from "../lib/cn";
+import { Icon } from "../atom/Icon.js";
+import { Body } from "../atom/Text.js";
+import { cn } from "../lib/cn.js";
 
 const buttonVariants = cva(
   "inline-flex cursor-pointer items-center justify-center gap-2 font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-uui-focus-brand disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-uui-surface-tertiary disabled:text-uui-text-tertiary",
@@ -12,7 +12,7 @@ const buttonVariants = cva(
       radius: { 0: "rounded-none", 4: "rounded", 8: "rounded-lg" },
       property: {
         outlined: "border border-uui-border-default bg-uui-surface-primary text-uui-text-secondary hover:border-uui-border-hover hover:bg-uui-surface-secondary active:border-uui-border-tertiary active:bg-uui-surface-tertiary",
-        brand: "bg-uui-surface-brand text-uui-text-invert hover:bg-uui-surface-brand-hover active:bg-uui-surface-brand-active",
+        brand: "bg-uui-surface-brand-action text-uui-text-invert hover:bg-uui-surface-brand-action-hover active:bg-uui-surface-brand-action-active",
         negative: "bg-uui-surface-negative text-uui-text-negative hover:bg-uui-surface-negative-hover active:bg-uui-surface-negative-active",
         positive: "bg-uui-surface-positive text-uui-text-positive hover:bg-uui-surface-positive-hover active:bg-uui-surface-positive-active",
         info: "bg-uui-surface-info text-uui-text-info hover:bg-uui-surface-info-hover active:bg-uui-surface-info-active",
@@ -25,7 +25,10 @@ const buttonVariants = cva(
 
 const iconColors = { outlined: "secondary", brand: "invert", negative: "negative", positive: "positive", info: "info", invert: "invert" } as const;
 
-export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "property">, VariantProps<typeof buttonVariants> {
+export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "property"> {
+  size?: "Small" | "Medium" | "Large" | null;
+  radius?: 0 | 4 | 8 | null;
+  property?: "outlined" | "brand" | "negative" | "positive" | "info" | "invert" | null;
   text?: string;
   icon?: string;
   iconPosition?: "start" | "end";

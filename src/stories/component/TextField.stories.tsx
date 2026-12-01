@@ -56,7 +56,7 @@ export const DisabledTextField: Story = {
 
 export const FullWidthTextField: Story = {
   args: { "aria-label": "전체 폭 입력", value: "", fullWidth: true },
-  render: (args) => <div className="w-[400px]"><TextField {...args} /></div>,
+  render: (args) => <div className="w-[400px] max-w-[calc(100vw_-_2rem)]"><TextField {...args} /></div>,
 };
 
 export const ErrorTextField: Story = {
