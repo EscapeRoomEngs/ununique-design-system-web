@@ -1,6 +1,6 @@
 import { ButtonHTMLAttributes, InputHTMLAttributes, KeyboardEvent, useEffect, useId, useRef, useState } from "react";
-import { Icon } from "../atom/Icon";
-import { Body, Lable } from "../atom/Text";
+import { Icon } from "../atom/Icon.js";
+import { Body, Lable } from "../atom/Text.js";
 
 const widths = { Small: "w-[328px]", Medium: "w-[440px]", Large: "w-[672px]" };
 type InputSize = keyof typeof widths;
@@ -18,7 +18,7 @@ export function TextField({ size = "Small", fullWidth = false, type = "text", pl
   const textType = type === "password" && isPasswordVisible ? "text" : type;
   const error = isError?.() ?? false;
 
-  return <div className={`${fullWidth ? "w-full" : widths[size]} flex h-11 items-center gap-4 rounded border bg-uui-surface-primary px-[15px] py-3 ${error ? "border-uui-border-negative" : "border-uui-border-default focus-within:border-uui-border-tertiary"} ${disabled ? "bg-uui-surface-tertiary" : ""}`}>
+  return <div className={`${fullWidth ? "w-full box-border" : widths[size]} flex h-11 items-center gap-4 rounded border bg-uui-surface-primary px-[15px] py-3 ${error ? "border-uui-border-negative" : "border-uui-border-default focus-within:border-uui-border-tertiary"} ${disabled ? "bg-uui-surface-tertiary" : ""}`}>
     <input {...props} aria-invalid={error ? true : ariaInvalid} type={textType} value={value} disabled={disabled} placeholder={placeholder} className="min-w-0 flex-1 border-0 bg-transparent text-sm leading-[1.3] text-uui-text-primary outline-none placeholder:text-uui-text-tertiary disabled:text-uui-text-secondary" onChange={(event) => onChange?.(event.target.value.slice(0, maxLength))} />
     {!disabled && value && <div className="flex items-center gap-1">
       {type === "password" && <button aria-label="비밀번호 표시 전환" type="button" className="grid size-5 cursor-pointer place-items-center rounded bg-transparent focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-uui-focus-brand" onMouseDown={(event) => event.preventDefault()} onClick={() => setPasswordVisible((visible) => !visible)}><Icon iconNm={isPasswordVisible ? "visible" : "invisible"} iconSize={16} iconColor="tertiary" /></button>}
@@ -126,7 +126,7 @@ export function Dropdown({ size = "Small", fullWidth = false, selected = {}, pla
       <Body fontColor={label === undefined ? "tertiary" : undefined}>{label ?? placeholder}</Body>
       <span aria-hidden="true" className="grid size-5 place-items-center rounded bg-transparent"><Icon iconNm={open ? "chevronLess" : "chevronMore"} iconSize={16} iconColor="secondary" /></span>
     </button>
-    {open && <div id={listboxId} role="listbox" className="absolute top-12 left-0 z-10 max-h-52 w-full overflow-auto rounded border border-uui-border-tertiary bg-uui-surface-primary">{optionList.map((option, index) => <div ref={(element) => { optionRefs.current[index] = element; }} id={`${listboxId}-option-${index}`} role="option" aria-selected={selectedIndex === index} className={`block h-11 w-full cursor-pointer px-[15px] py-3 text-left hover:bg-uui-surface-secondary active:bg-uui-surface-tertiary focus-visible:outline-2 focus-visible:outline-uui-focus-brand ${activeIndex === index ? "bg-uui-surface-secondary" : "bg-transparent"}`} key={String(option[keyValue.id])} onMouseEnter={() => setActiveIndex(index)} onMouseDown={(event) => event.preventDefault()} onClick={() => selectOption(index)}><Body>{option[keyValue.name] ?? "-"}</Body></div>)}</div>}
+    {open && <div id={listboxId} role="listbox" className="absolute top-12 left-0 z-10 box-border max-h-52 w-full overflow-auto rounded border border-uui-border-tertiary bg-uui-surface-primary">{optionList.map((option, index) => <div ref={(element) => { optionRefs.current[index] = element; }} id={`${listboxId}-option-${index}`} role="option" aria-selected={selectedIndex === index} className={`block box-border h-11 w-full cursor-pointer px-[15px] py-3 text-left hover:bg-uui-surface-secondary active:bg-uui-surface-tertiary focus-visible:outline-2 focus-visible:outline-uui-focus-brand ${activeIndex === index ? "bg-uui-surface-secondary" : "bg-transparent"}`} key={String(option[keyValue.id])} onMouseEnter={() => setActiveIndex(index)} onMouseDown={(event) => event.preventDefault()} onClick={() => selectOption(index)}><Body>{option[keyValue.name] ?? "-"}</Body></div>)}</div>}
   </div>;
 }
 

@@ -21,11 +21,19 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/index.cjs"
+      }
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": {
+      "types": "./dist/styles.css.d.cts",
+      "default": "./dist/styles.css"
+    }
   },
   "files": [
     "dist"
@@ -47,7 +55,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build --mode library && tsc --project tsconfig.build.json",
+    "build": "vite build --mode library && tsc --project tsconfig.build.json && node scripts/build-package-types.mjs",
     "build:demo": "vite build --outDir demo-dist",
     "changeset": "changeset",
     "version-packages": "changeset version",

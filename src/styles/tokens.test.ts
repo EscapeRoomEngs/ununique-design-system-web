@@ -5,10 +5,10 @@ import { describe, expect, it } from "vitest";
 const css = readFileSync(path.resolve("src/styles/tokens.css"), "utf8");
 
 function scopedHex(scope: string, variable: string) {
-  const start = css.indexOf(`${scope} {`);
+  const start = css.indexOf(scope);
   if (start < 0) throw new Error(`Missing CSS scope: ${scope}`);
-  const end = css.indexOf("}", start);
-  const block = css.slice(start, end);
+  const bodyStart = css.indexOf("{", start);
+  const block = css.slice(bodyStart, css.indexOf("}", bodyStart));
   const match = block.match(new RegExp(`${variable}:\\s*(#[0-9a-fA-F]{6})`));
   if (!match) throw new Error(`Missing hex token ${variable} in ${scope}`);
   return match[1];
@@ -67,8 +67,14 @@ describe("legacy semantic token CSS", () => {
     }
   });
 
-  it("keeps interaction tokens separate from legacy component foreground colors", () => {
-    expect(css).not.toContain("--color-uui-text-on-brand");
-    expect(css).not.toContain("--uui-semantic-text-on-brand");
+  it("keeps white button text readable on brand action surfaces in both themes", () => {
+    const foreground = scopedHex("@theme", "--color-uui-text-invert");
+
+    for (const scope of [":root", '[data-uui-theme="red"]', '[data-uui-theme="orange"]']) {
+      for (const state of ["", "-hover", "-active"]) {
+        const background = scopedHex(scope, `--uui-semantic-surface-brand-action${state}`);
+        expect(contrastRatio(foreground, background), `${scope} brand action${state} contrast`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });
