@@ -73,7 +73,7 @@ export const DisabledDropdown: Story = {
 
 export const FullWidthDropdown: Story = {
   args: { "aria-label": "전체 폭 선택", fullWidth: true, optionList: [{ id: 1, name: "서울" }] },
-  render: (args) => <div className="w-full max-w-[400px]"><Dropdown {...args} /></div>,
+  render: (args) => <div className="w-[400px] max-w-[calc(100vw_-_2rem)]"><Dropdown {...args} /></div>,
 };
 
 export const BrandOpenState: Story = {
